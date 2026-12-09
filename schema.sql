@@ -1,0 +1,5 @@
+CREATE TABLE notes(
+    id SERIAL PRIMARY KEY,
+    title VARCHAR(80) NOT NULL,
+    content VARCHAR(500) NOT NULL
+);
