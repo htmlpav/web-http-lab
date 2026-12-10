@@ -1,9 +1,5 @@
-STAR_HEAD_DONE = True
-STAR_PATCH_DONE = False
-STAR_DELETE_DONE = True
 from db import get_all_notes, get_note_by_id, create_note, note_exists, delete_note
 from fastapi import FastAPI, HTTPException, Response
-from fastapi.testclient import TestClient
 from pydantic import BaseModel, Field
 
 app = FastAPI(title="Notes API", version="0.1.0")
@@ -13,8 +9,6 @@ class NoteCreate(BaseModel):
     title: str = Field(min_length=1, max_length=80)
     content: str = Field(min_length=1, max_length=500)
 
-
-client = TestClient(app)
 
 @app.head("/notes/{note_id}")
 def head_note(note_id: int):
