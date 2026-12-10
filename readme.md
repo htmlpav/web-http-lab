@@ -40,8 +40,8 @@ A simple REST API for managing notes, built with Python, FastAPI, and PostgreSQL
 1. Clone the repository:
 
 ```bash
-git clone <https://github.com/htmlpav/web-http-lab.git>
-cd <web-http-lab>
+git clone https://github.com/htmlpav/web-http-lab.git
+cd web-http-lab
 ```
 
 2. Create and activate a virtual environment:
@@ -54,6 +54,12 @@ Windows:
 
 ```bash
 .venv\Scripts\activate
+```
+
+macOS / Linux:
+
+```bash
+source .venv/bin/activate
 ```
 
 3. Install dependencies:
