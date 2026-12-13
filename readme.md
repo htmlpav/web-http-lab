@@ -1,7 +1,6 @@
-
 # Notes API
 
-A simple REST API for managing notes, built with Python, FastAPI, and PostgreSQL.
+A REST API for managing notes, built with Python, FastAPI, and PostgreSQL. The application is containerized using Docker and Docker Compose.
 
 ## Features
 
@@ -12,15 +11,20 @@ A simple REST API for managing notes, built with Python, FastAPI, and PostgreSQL
 - Delete a note by ID
 - Store notes in PostgreSQL
 - Validate input data using Pydantic
+- Automatically initialize the database schema
+- Healthcheck for PostgreSQL
+- Persistent database storage using Docker volumes
 
 ## Technologies
 
 - Python 3.10+
 - FastAPI
-- PostgreSQL
+- PostgreSQL 16
 - Psycopg 3
-- python-dotenv
 - Pydantic
+- python-dotenv
+- Docker
+- Docker Compose
 
 ## Project Structure
 
@@ -30,75 +34,101 @@ A simple REST API for managing notes, built with Python, FastAPI, and PostgreSQL
 ├── db.py
 ├── schema.sql
 ├── requirements.txt
-├── .env
+├── Dockerfile
+├── compose.yaml
+├── .dockerignore
 ├── .gitignore
 └── README.md
 ```
 
-## Installation
+## Running with Docker Compose
 
-1. Clone the repository:
+### Prerequisites
+
+- Docker Desktop
+- Docker Compose
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/htmlpav/web-http-lab.git
 cd web-http-lab
 ```
 
-2. Create and activate a virtual environment:
+### 2. Start the application
 
 ```bash
-python -m venv .venv
+docker compose up -d --build
 ```
 
-Windows:
+This command builds the API image and starts two services:
+
+- **api** — FastAPI application
+- **db** — PostgreSQL database
+
+Docker Compose automatically creates a shared network between the services.
+
+### 3. Check container status
 
 ```bash
-.venv\Scripts\activate
+docker compose ps
 ```
 
-macOS / Linux:
+PostgreSQL should have the `healthy` status after passing its healthcheck.
+
+### 4. Access the API
+
+- API: http://localhost:8000
+- Interactive documentation: http://localhost:8000/docs
+- Health endpoint: http://localhost:8000/health
+
+## Docker Compose Configuration
+
+- PostgreSQL uses a named volume (`postgres_data`) to persist database data.
+- The `schema.sql` file is automatically executed when PostgreSQL initializes a new database.
+- PostgreSQL readiness is checked using `pg_isready`.
+- The API depends on the database healthcheck through `condition: service_healthy`.
+- The API connects to PostgreSQL using the service name `db`.
+
+## Useful Docker Commands
+
+Stop and remove containers and the Compose network:
 
 ```bash
-source .venv/bin/activate
+docker compose down
 ```
 
-3. Install dependencies:
+Start the services again:
 
 ```bash
-pip install -r requirements.txt
+docker compose up -d
 ```
 
-## Database Setup
-
-1. Create a PostgreSQL database named `notes_db`.
-2. Create a PostgreSQL user named `notes_user`.
-3. Execute the SQL commands from `schema.sql` to create the `notes` table.
-
-## Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-DATABASE_URL=postgresql://notes_user:YOUR_PASSWORD@localhost:5432/notes_db
-```
-
-Replace `YOUR_PASSWORD` with your PostgreSQL user's password.
-
-## Running the Application
-
-Start the development server:
+View logs:
 
 ```bash
-uvicorn main:app --reload
+docker compose logs
 ```
 
-The API will be available at:
+View API logs:
 
-`http://127.0.0.1:8000`
+```bash
+docker compose logs api
+```
 
-Interactive API documentation:
+View database logs:
 
-`http://127.0.0.1:8000/docs`
+```bash
+docker compose logs db
+```
+
+Stop containers and remove volumes:
+
+```bash
+docker compose down -v
+```
+
+**Warning:** `docker compose down -v` deletes the PostgreSQL volume and all data stored in it.
 
 ## API Endpoints
 
@@ -118,6 +148,15 @@ Each note contains:
 
 - `title` — required string, 1–80 characters
 - `content` — required string, 1–500 characters
+
+Example request:
+
+```json
+{
+  "title": "My first note",
+  "content": "This is a test note."
+}
+```
 
 ## License
 
